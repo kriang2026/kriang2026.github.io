@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173d68">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="บริหารเงินกู้">
+<link rel="manifest" href="manifest.json">
+<title>ระบบบริหารจัดการเงินกู้</title>
+<style>
+:root{--navy:#173d68;--blue:#2765a0;--bg:#f3f6fa;--line:#dce4ed;--muted:#627184;--green:#197448;--amber:#946018;--red:#a33a36}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#1d2937;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;font-size:15px}
+header{background:var(--navy);color:white;padding:18px 16px 15px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
+header h1{font-size:20px;margin:0 0 5px}header p{margin:0;font-size:12px;opacity:.85}
+nav{display:flex;gap:7px;overflow:auto;padding:10px;background:white;border-bottom:1px solid var(--line);position:sticky;top:67px;z-index:4}
+nav button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:20px;padding:9px 13px;font-size:13px}
+nav button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{max-width:1100px;margin:auto;padding:14px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px;box-shadow:0 1px 3px #15283b08}
+h2{font-size:18px;margin:0 0 13px;color:var(--navy)}h3{font-size:15px;margin:15px 0 9px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#edf4fc;border-radius:11px;padding:12px;min-width:0}.stat.green{background:#eaf6ef}.stat.amber{background:#fff5e7}.stat.purple{background:#f1edfa}
+.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:21px;margin-top:5px;overflow-wrap:anywhere}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:11px;font:inherit;background:white;color:#1d2937}
+textarea{min-height:75px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.primary,.btn{border:0;border-radius:9px;background:var(--blue);color:white;padding:11px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.secondary{border:1px solid var(--line);background:white;color:var(--navy);border-radius:9px;padding:10px 12px;font:inherit}
+button.danger{background:#a33a36;color:#fff;border:0;border-radius:9px;padding:9px 12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f5f8fb;color:var(--navy)}
+.tablewrap{overflow:auto}
+.muted{color:var(--muted);font-size:12px}.good{color:var(--green);font-weight:700}.warn{color:var(--amber);font-weight:700}
+.hidden{display:none!important}.search{margin-bottom:10px}.pill{display:inline-block;border-radius:20px;background:#edf4fc;color:var(--navy);padding:4px 8px;font-size:11px}
+.barline{display:flex;align-items:center;gap:8px;margin:9px 0;font-size:12px}.barline span:first-child{width:125px;flex-shrink:0}.bar{height:13px;background:#e8eef5;border-radius:10px;flex:1;overflow:hidden}.bar i{display:block;height:100%;background:#367bb8;border-radius:10px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}main{padding:22px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}}
+@media print{header,nav,.no-print,footer{display:none!important}body{background:white;font-size:11px}.panel{box-shadow:none;border:0;padding:0}main{max-width:none;padding:0}.tablewrap{overflow:visible}table{min-width:0;font-size:10px}th,td{padding:5px}}
+</style>
+</head>
+<body>
+<header><h1>ระบบบริหารจัดการเงินกู้</h1><p>รุ่นทดลอง 1.0 · ข้อมูลตัวอย่างและข้อมูลที่บันทึกในอุปกรณ์นี้</p></header>
+<nav class="no-print" id="nav">
+<button data-page="home" class="active">หน้าหลัก</button><button data-page="borrowers">ทะเบียนผู้กู้</button><button data-page="loan">บันทึกเงินกู้</button><button data-page="payment">รับชำระเงิน</button><button data-page="reports">รายงาน</button><button data-page="backup">สำรองข้อมูล</button>
+</nav>
+<main>
+<section id="home" class="page">
+<div class="panel"><h2>ภาพรวมเงินกู้</h2><div class="grid" id="stats"></div></div>
+<div class="panel"><h2>รายการใกล้ครบกำหนดและค้างชำระ</h2><div id="dueList" class="muted">ยังไม่มีข้อมูล</div></div>
+<div class="panel"><h2>เริ่มต้นใช้งาน</h2><p class="muted">เพิ่มผู้กู้ก่อน จากนั้นบันทึกเงินกู้และบันทึกการรับชำระ โปรแกรมจะสรุปยอดดอกเบี้ยที่ได้รับจริงและยอดคงค้างให้</p><div class="actions no-print"><button class="primary" onclick="go('borrowers')">เพิ่มผู้กู้</button><button class="secondary" onclick="go('loan')">บันทึกเงินกู้</button></div></div>
+</section>
+
+<section id="borrowers" class="page hidden">
+<div class="panel"><h2>ทะเบียนผู้กู้</h2>
+<div class="formgrid">
+<div><label>ชื่อและนามสกุล *</label><input id="bName" autocomplete="name" placeholder="กรอกชื่อและนามสกุล"></div>
+<div><label>หมายเลขบัตรประชาชน 13 หลัก</label><input id="bId" inputmode="numeric" maxlength="13" placeholder="กรอกตัวเลข 13 หลัก"></div>
+<div><label>หมายเลขโทรศัพท์</label><input id="bPhone" inputmode="tel" placeholder="กรอกหมายเลขโทรศัพท์"></div>
+<div><label>ที่อยู่</label><textarea id="bAddress" placeholder="กรอกที่อยู่โดยละเอียด"></textarea></div>
+</div><div class="actions"><button class="primary" onclick="addBorrower()">บันทึกผู้กู้</button><button class="secondary" onclick="clearBorrower()">ล้างช่องข้อมูล</button></div>
+</div>
+<div class="panel"><h2>รายชื่อผู้กู้ทั้งหมด</h2><input class="search" id="bSearch" placeholder="ค้นหาจากชื่อหรือหมายเลขโทรศัพท์" oninput="renderBorrowers()"><div id="borrowerTable"></div></div>
+</section>
+
+<section id="loan" class="page hidden">
+<div class="panel"><h2>บันทึกสัญญาเงินกู้</h2>
+<div class="formgrid">
+<div><label>ผู้กู้ *</label><select id="lBorrower"></select></div>
+<div><label>วันที่เริ่มกู้ *</label><input id="lDate" type="date"></div>
+<div><label>จำนวนเงินต้น (บาท) *</label><input id="lPrincipal" type="number" min="0.01" step="0.01" placeholder="เช่น 50000"></div>
+<div><label>อัตราดอกเบี้ย (%) *</label><input id="lRate" type="number" min="0" step="0.0001" placeholder="เช่น 1.5"></div>
+<div><label>หน่วยอัตราดอกเบี้ย</label><select id="lUnit"><option value="day">ต่อวัน</option><option value="month" selected>ต่อเดือน</option><option value="year">ต่อปี</option></select></div>
+<div><label>วิธีคำนวณดอกเบี้ย</label><select id="lMethod"><option value="fixed">ดอกเบี้ยคงที่ตามเงินต้นเริ่มต้น</option><option value="reducing">ดอกเบี้ยตามเงินต้นคงเหลือ</option></select></div>
+<div><label>ระยะเวลากู้ (ไม่บังคับ)</label><input id="lTerm" type="number" min="0" step="1" placeholder="จำนวนระยะเวลา"></div>
+<div><label>หน่วยระยะเวลากู้</label><select id="lTermUnit"><option>วัน</option><option selected>เดือน</option><option>ปี</option></select></div>
+<div><label>วันที่ครบกำหนดส่งดอกเบี้ยครั้งแรก</label><input id="lDue" type="date"></div>
+<div><label>หมายเหตุ</label><input id="lNote" placeholder="รายละเอียดเพิ่มเติม"></div>
+</div>
+<p class="muted">ระบบคำนวณดอกเบี้ยแบบไม่ทบต้น โดยแปลงอัตราต่อวัน ต่อเดือน (30 วัน) และต่อปี (365 วัน) เพื่อประมาณดอกเบี้ยตามจำนวนวันที่ผ่านไป</p>
+<div class="actions"><button class="primary" onclick="addLoan()">บันทึกสัญญาเงินกู้</button></div></div>
+<div class="panel"><h2>สัญญาเงินกู้ที่บันทึกไว้</h2><div id="loanTable"></div></div>
+</section>
+
+<section id="payment" class="page hidden">
+<div class="panel"><h2>บันทึกการรับชำระเงิน</h2>
+<label>เลือกสัญญาเงินกู้ *</label><select id="pLoan"></select>
+<div class="row"><div><label>วันที่รับชำระ *</label><input id="pDate" type="date"></div><div><label>ประเภทการรับชำระ</label><select id="pType"><option value="interest">รับชำระดอกเบี้ย</option><option value="principal">รับคืนเงินต้น</option></select></div></div>
+<label>จำนวนเงินที่รับ (บาท) *</label><input id="pAmount" type="number" min="0.01" step="0.01" placeholder="กรอกจำนวนเงินจริงที่ได้รับ">
+<label>หมายเหตุ</label><input id="pNote" placeholder="เช่น รับเงินสด หรือโอนเงิน">
+<div class="actions"><button class="primary" onclick="addPayment()">บันทึกการรับชำระ</button></div></div>
+<div class="panel"><h2>ประวัติการรับชำระ</h2><div id="paymentTable"></div></div>
+</section>
+
+<section id="reports" class="page hidden">
+<div class="panel no-print"><h2>รายงานและสรุปผล</h2>
+<label>เลือกรายงาน</label><select id="rMode" onchange="renderReports()"><option value="all">รายงานผู้กู้ทั้งหมด</option><option value="one">รายงานผู้กู้รายบุคคล</option></select>
+<div id="rBorrowerWrap" class="hidden"><label>เลือกผู้กู้</label><select id="rBorrower" onchange="renderReports()"></select></div>
+<div class="row"><div><label>ตั้งแต่วันที่</label><input type="date" id="rFrom" onchange="renderReports()"></div><div><label>ถึงวันที่</label><input type="date" id="rTo" onchange="renderReports()"></div></div>
+<div class="actions"><button class="primary" onclick="window.print()">พิมพ์รายงาน / บันทึกเป็นเอกสาร</button><button class="secondary" onclick="clearReportDates()">ล้างช่วงวันที่</button></div>
+<p class="muted">ในหน้าต่างพิมพ์ของอุปกรณ์ สามารถเลือกบันทึกเป็นเอกสาร PDF ได้</p>
+</div><div id="reportOutput"></div>
+</section>
+
+<section id="backup" class="page hidden">
+<div class="panel"><h2>สำรองและถ่ายโอนข้อมูล</h2><p>ไฟล์สำรองประกอบด้วยทะเบียนผู้กู้ สัญญาเงินกู้ และประวัติการรับชำระ</p>
+<div class="actions"><button class="primary" onclick="exportBackup()">สร้างไฟล์สำรองข้อมูล</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">นำเข้าข้อมูลจากไฟล์สำรอง</button><input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="importBackup(event)"></div>
+<p class="muted">หลังสร้างไฟล์แล้ว ให้เปิดเมนูแบ่งปันของอุปกรณ์และเลือกส่งผ่านแอร์ดรอป หรือบันทึกลงไอคลาวด์ไดรฟ์ได้</p>
+<div class="panel" style="background:#fff8e9;margin-top:14px"><strong>ข้อควรทราบ</strong><p class="muted">รุ่นทดลองนี้เก็บข้อมูลไว้ในพื้นที่จัดเก็บของเบราว์เซอร์บนอุปกรณ์นี้ ยังไม่มีการซิงก์อัตโนมัติระหว่างเครื่อง และยังไม่ควรใช้เก็บข้อมูลจริงที่มีความอ่อนไหว จนกว่าจะเพิ่มระบบเข้ารหัสและระบบสำรองที่ผ่านการทดสอบ</p></div>
+</div>
+<div class="panel"><h2>สถานะข้อมูลในอุปกรณ์นี้</h2><div id="backupStatus"></div><div class="actions no-print"><button class="danger" onclick="clearAll()">ลบข้อมูลทดลองทั้งหมด</button></div></div>
+</section>
+</main>
+<footer>ระบบบริหารจัดการเงินกู้ รุ่นทดลอง 1.0 · โปรดสำรองข้อมูลก่อนล้างประวัติการท่องเว็บหรือเปลี่ยนอุปกรณ์</footer>
+<script>
+const KEY='loan_manager_th_v1';
+let db=loadDB();
+function loadDB(){try{return JSON.parse(localStorage.getItem(KEY))||{borrowers:[],loans:[],payments:[]}}catch(e){return{borrowers:[],loans:[],payments:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));refresh()}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function money(n){return (Number(n)||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function dateTH(s){if(!s)return '-';let d=new Date(s+'T00:00:00');return d.toLocaleDateString('th-TH',{day:'2-digit',month:'short',year:'numeric'})}
+function today(){let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function borrower(id){return db.borrowers.find(x=>x.id===id)}
+function loan(id){return db.loans.find(x=>x.id===id)}
+function principalBalance(l,until=today()){let paid=db.payments.filter(p=>p.loanId===l.id&&p.type==='principal'&&p.date<=until).reduce((a,p)=>a+Number(p.amount),0);return Math.max(0,Number(l.principal)-paid)}
+function interestStats(l,until=today()){
+ let events=db.payments.filter(p=>p.loanId===l.id&&p.type==='principal'&&p.date<=until).sort((a,b)=>a.date.localeCompare(b.date));
+ let cursor=new Date(l.date+'T00:00:00'), end=new Date(until+'T00:00:00'); if(end<cursor)end=cursor;
+ let balance=Number(l.principal), accrued=0;
+ const rateDay=Number(l.rate)/(l.unit==='day'?1:l.unit==='month'?30:365)/100;
+ for(const ev of events){let d=new Date(ev.date+'T00:00:00');if(d<cursor)d=cursor;if(d>end)break;let days=Math.max(0,(d-cursor)/86400000);accrued+=days*(l.method==='fixed'?Number(l.principal):balance)*rateDay;balance=Math.max(0,balance-Number(ev.amount));cursor=d;}
+ let days=Math.max(0,(end-cursor)/86400000);accrued+=days*(l.method==='fixed'?Number(l.principal):balance)*rateDay;
+ let paid=db.payments.filter(p=>p.loanId===l.id&&p.type==='interest'&&p.date<=until).reduce((a,p)=>a+Number(p.amount),0);
+ return {accrued,paid,outstanding:Math.max(0,accrued-paid),balance:principalBalance(l,until)};
+}
+function allStats(until=today(),from=''){
+ let ls=db.loans.filter(l=>l.date<=until);
+ let principal=ls.reduce((a,l)=>a+Number(l.principal),0);
+ let returned=ls.reduce((a,l)=>a+db.payments.filter(p=>p.loanId===l.id&&p.type==='principal'&&p.date<=until).reduce((x,p)=>x+Number(p.amount),0),0);
+ let accrued=0,paid=0,outstanding=0;
+ ls.forEach(l=>{let s=interestStats(l,until);accrued+=s.accrued;paid+=s.paid;outstanding+=s.outstanding});
+ return {borrowers:db.borrowers.length,principal,returned,balance:Math.max(0,principal-returned),accrued,paid,outstanding};
+}
+function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(page).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));refresh();window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+function addBorrower(){let name=document.getElementById('bName').value.trim(),idno=document.getElementById('bId').value.trim();if(!name){alert('กรุณากรอกชื่อและนามสกุล');return}if(idno&&!/^\\d{13}$/.test(idno)){alert('หมายเลขบัตรประชาชนต้องมี 13 หลัก');return}db.borrowers.push({id:id(),seq:db.borrowers.length+1,name,idno,phone:bPhone.value.trim(),address:bAddress.value.trim(),created:today()});save();clearBorrower();alert('บันทึกข้อมูลผู้กู้แล้ว')}
+function clearBorrower(){['bName','bId','bPhone','bAddress'].forEach(x=>document.getElementById(x).value='')}
+function renderBorrowers(){let q=(bSearch.value||'').toLowerCase(),arr=db.borrowers.filter(b=>(b.name+' '+b.phone+' '+b.idno).toLowerCase().includes(q));borrowerTable.innerHTML=arr.length?`<div class="tablewrap"><table><thead><tr><th>ลำดับ</th><th>ชื่อและนามสกุล</th><th>หมายเลขบัตรประชาชน</th><th>โทรศัพท์</th><th>ที่อยู่</th><th>การทำงาน</th></tr></thead><tbody>${arr.map(b=>`<tr><td>${b.seq}</td><td>${esc(b.name)}</td><td>${esc(b.idno||'-')}</td><td>${esc(b.phone||'-')}</td><td>${esc(b.address||'-')}</td><td><button class="secondary" onclick="showBorrowerReport('${b.id}')">ดูรายงาน</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">ยังไม่มีรายชื่อผู้กู้</p>'}
+function fillSelects(){let opts=db.borrowers.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');lBorrower.innerHTML=opts||'<option value="">กรุณาเพิ่มผู้กู้ก่อน</option>';rBorrower.innerHTML=opts||'<option value="">ไม่มีข้อมูล</option>';let lo=db.loans.map(l=>`<option value="${l.id}">${esc(borrower(l.borrowerId)?.name||'ไม่พบชื่อ')} · ${money(l.principal)} บาท · ${dateTH(l.date)}</option>`).join('');pLoan.innerHTML=lo||'<option value="">ยังไม่มีสัญญาเงินกู้</option>'}
+function addLoan(){let borrowerId=lBorrower.value,date=lDate.value,principal=Number(lPrincipal.value),rate=Number(lRate.value);if(!borrowerId||!date||!(principal>0)||!(rate>=0)){alert('กรุณากรอกผู้กู้ วันที่ จำนวนเงินต้น และอัตราดอกเบี้ยให้ครบถ้วน');return}db.loans.push({id:id(),seq:db.loans.length+1,borrowerId,date,principal,rate,unit:lUnit.value,method:lMethod.value,term:lTerm.value?Number(lTerm.value):null,termUnit:lTermUnit.value,due:lDue.value,note:lNote.value.trim()});save();['lPrincipal','lRate','lTerm','lNote'].forEach(x=>document.getElementById(x).value='');alert('บันทึกสัญญาเงินกู้แล้ว')}
+function addPayment(){let loanId=pLoan.value,date=pDate.value,type=pType.value,amount=Number(pAmount.value);if(!loanId||!date||!(amount>0)){alert('กรุณาเลือกสัญญา ระบุวันที่และจำนวนเงิน');return}let l=loan(loanId);if(type==='principal'&&amount>principalBalance(l,date)+0.001){alert('จำนวนเงินคืนต้นมากกว่าเงินต้นคงเหลือ');return}db.payments.push({id:id(),loanId,date,type,amount,note:pNote.value.trim()});save();pAmount.value='';pNote.value='';alert('บันทึกการรับชำระแล้ว')}
+function renderLoans(){loanTable.innerHTML=db.loans.length?`<div class="tablewrap"><table><tr><th>ลำดับ</th><th>ผู้กู้</th><th>วันที่เริ่มกู้</th><th>เงินต้นเริ่มต้น</th><th>อัตราดอกเบี้ย</th><th>เงินต้นคงเหลือ</th><th>ดอกเบี้ยเก็บได้จริง</th><th>ดอกเบี้ยคงค้าง</th></tr>${db.loans.map(l=>{let s=interestStats(l);return `<tr><td>${l.seq}</td><td>${esc(borrower(l.borrowerId)?.name||'-')}</td><td>${dateTH(l.date)}</td><td>${money(l.principal)}</td><td>${l.rate}% ${unitTH(l.unit)}</td><td>${money(s.balance)}</td><td>${money(s.paid)}</td><td>${money(s.outstanding)}</td></tr>`}).join('')}</table></div>`:'<p class="muted">ยังไม่มีสัญญาเงินกู้</p>'}
+function unitTH(u){return u==='day'?'ต่อวัน':u==='month'?'ต่อเดือน':'ต่อปี'}
+function renderPayments(){let arr=[...db.payments].sort((a,b)=>b.date.localeCompare(a.date));paymentTable.innerHTML=arr.length?`<div class="tablewrap"><table><tr><th>วันที่</th><th>ผู้กู้</th><th>ประเภท</th><th>จำนวนเงิน</th><th>หมายเหตุ</th></tr>${arr.map(p=>`<tr><td>${dateTH(p.date)}</td><td>${esc(borrower(loan(p.loanId)?.borrowerId)?.name||'-')}</td><td>${p.type==='interest'?'ดอกเบี้ย':'คืนเงินต้น'}</td><td>${money(p.amount)}</td><td>${esc(p.note)}</td></tr>`).join('')}</table></div>`:'<p class="muted">ยังไม่มีประวัติการรับชำระ</p>'}
+function renderHome(){let s=allStats();stats.innerHTML=[['ผู้กู้ทั้งหมด',s.borrowers+' ราย',''],['เงินต้นปล่อยกู้สะสม',money(s.principal)+' บาท',''],['ดอกเบี้ยเก็บได้จริง',money(s.paid)+' บาท','green'],['ดอกเบี้ยคงค้าง',money(s.outstanding)+' บาท','amber'],['เงินต้นรับคืนแล้ว',money(s.returned)+' บาท','purple'],['เงินต้นคงเหลือ',money(s.balance)+' บาท','']].map(x=>`<div class="stat ${x[2]}"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join('');let due=db.loans.filter(l=>l.due).map(l=>({l,b:borrower(l.borrowerId),s:interestStats(l)})).sort((a,b)=>a.l.due.localeCompare(b.l.due));dueList.innerHTML=due.length?`<div class="tablewrap"><table><tr><th>ผู้กู้</th><th>วันครบกำหนดครั้งแรก</th><th>ดอกเบี้ยคงค้างโดยประมาณ</th></tr>${due.map(x=>`<tr><td>${esc(x.b?.name||'-')}</td><td>${dateTH(x.l.due)}</td><td>${money(x.s.outstanding)} บาท</td></tr>`).join('')}</table></div>`:'ยังไม่มีการกำหนดวันครบกำหนด'}
+function reportCard(title,val,color=''){return `<div class="stat ${color}"><small>${title}</small><strong>${money(val)} บาท</strong></div>`}
+function renderReports(){let mode=rMode.value,one=mode==='one'?rBorrower.value:null; rBorrowerWrap.classList.toggle('hidden',mode!=='one');let from=rFrom.value||'0001-01-01',to=rTo.value||today();let loans=db.loans.filter(l=>(!one||l.borrowerId===one)&&l.date<=to);let payments=db.payments.filter(p=>(!one||loan(p.loanId)?.borrowerId===one)&&p.date>=from&&p.date<=to);let principal=loans.reduce((a,l)=>a+Number(l.principal),0);let returned=loans.reduce((a,l)=>a+db.payments.filter(p=>p.loanId===l.id&&p.type==='principal'&&p.date<=to).reduce((x,p)=>x+Number(p.amount),0),0);let accrued=0,paid=0,outstanding=0,balance=0;loans.forEach(l=>{let s=interestStats(l,to);accrued+=s.accrued;paid+=s.paid;outstanding+=s.outstanding;balance+=s.balance});let name=one?borrower(one)?.name:'ผู้กู้ทั้งหมด';let list=loans.map(l=>{let s=interestStats(l,to);return `<tr><td>${esc(borrower(l.borrowerId)?.name||'-')}</td><td>${dateTH(l.date)}</td><td>${money(l.principal)}</td><td>${money(s.paid)}</td><td>${money(s.outstanding)}</td><td>${money(s.balance)}</td></tr>`}).join('');let paymentRows=payments.map(p=>`<tr><td>${dateTH(p.date)}</td><td>${esc(borrower(loan(p.loanId)?.borrowerId)?.name||'-')}</td><td>${p.type==='interest'?'ดอกเบี้ย':'คืนเงินต้น'}</td><td>${money(p.amount)}</td><td>${esc(p.note||'-')}</td></tr>`).join('');reportOutput.innerHTML=`<div class="panel"><h2>${mode==='one'?'รายงานผู้กู้รายบุคคล':'รายงานผู้กู้ทั้งหมด'}</h2><p>ชื่อรายงาน: ${esc(name)} · ข้อมูลถึงวันที่ ${dateTH(to)}</p><div class="grid">${reportCard('เงินต้นเริ่มต้นรวม',principal)}${reportCard('เงินต้นรับคืนสะสม',returned,'purple')}${reportCard('เงินต้นคงเหลือ',balance)}${reportCard('ดอกเบี้ยเก็บได้จริง',paid,'green')}${reportCard('ดอกเบี้ยคงค้าง',outstanding,'amber')}${reportCard('ดอกเบี้ยครบกำหนดสะสมโดยประมาณ',accrued)}</div><h3>รายละเอียดสัญญาเงินกู้</h3><div class="tablewrap"><table><tr><th>ผู้กู้</th><th>วันที่เริ่มกู้</th><th>เงินต้นเริ่มต้น</th><th>ดอกเบี้ยรับจริง</th><th>ดอกเบี้ยคงค้าง</th><th>เงินต้นคงเหลือ</th></tr>${list||'<tr><td colspan="6">ไม่มีข้อมูล</td></tr>'}</table></div><h3>ประวัติการรับชำระในช่วงวันที่เลือก</h3><div class="tablewrap"><table><tr><th>วันที่</th><th>ผู้กู้</th><th>ประเภท</th><th>จำนวนเงิน</th><th>หมายเหตุ</th></tr>${paymentRows||'<tr><td colspan="5">ไม่มีรายการในช่วงวันที่เลือก</td></tr>'}</table></div><p class="muted">หมายเหตุ: ยอดดอกเบี้ยคงค้างคำนวณจากวันที่เริ่มกู้ถึงวันที่รายงาน หักดอกเบี้ยที่รับจริงแล้ว เป็นการคำนวณอย่างง่ายตามอัตราและวิธีที่บันทึก ไม่ใช่การยืนยันยอดตามสัญญาหรือคำปรึกษากฎหมาย</p></div>`}
+function showBorrowerReport(bid){go('reports');rMode.value='one';fillSelects();rBorrower.value=bid;renderReports()}
+function clearReportDates(){rFrom.value='';rTo.value='';renderReports()}
+function exportBackup(){let payload={app:'ระบบบริหารจัดการเงินกู้',version:'1.0',exportedAt:new Date().toISOString(),data:db};let blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='สำรองข้อมูลเงินกู้_'+today()+'.json';a.click();URL.revokeObjectURL(url);setTimeout(()=>alert('สร้างไฟล์สำรองแล้ว หากต้องการส่งผ่านแอร์ดรอป ให้เปิดไฟล์จากรายการดาวน์โหลดหรือแอปไฟล์ แล้วเลือกแบ่งปัน'),500)}
+function importBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let obj=JSON.parse(r.result);if(!obj.data||!Array.isArray(obj.data.borrowers)||!Array.isArray(obj.data.loans)||!Array.isArray(obj.data.payments))throw Error();if(!confirm('การนำเข้าจะเขียนทับข้อมูลทดลองปัจจุบัน ต้องการดำเนินการหรือไม่?'))return;db=obj.data;save();alert('นำเข้าข้อมูลสำเร็จ')}catch(err){alert('ไฟล์ไม่ถูกต้องหรือไม่ใช่ไฟล์สำรองของโปรแกรมนี้')}e.target.value=''};r.readAsText(f)}
+function clearAll(){if(confirm('ยืนยันลบข้อมูลทดลองทั้งหมดในอุปกรณ์นี้? ควรสร้างไฟล์สำรองก่อน')){db={borrowers:[],loans:[],payments:[]};save();alert('ลบข้อมูลทดลองแล้ว')}}
+function renderBackup(){backupStatus.innerHTML=`ผู้กู้ ${db.borrowers.length} ราย · สัญญา ${db.loans.length} รายการ · ประวัติรับชำระ ${db.payments.length} รายการ`}
+function refresh(){fillSelects();renderHome();renderBorrowers();renderLoans();renderPayments();renderReports();renderBackup()}
+lDate.value=today();pDate.value=today();rTo.value=today();refresh();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

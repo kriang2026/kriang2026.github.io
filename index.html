@@ -59,7 +59,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 <div class="panel"><h2>ทะเบียนผู้กู้</h2>
 <div class="formgrid">
 <div><label>ชื่อและนามสกุล *</label><input id="bName" autocomplete="name" placeholder="กรอกชื่อและนามสกุล"></div>
-<div><label>หมายเลขบัตรประชาชน 13 หลัก</label><input id="bId" inputmode="numeric" maxlength="13" placeholder="กรอกตัวเลข 13 หลัก"></div>
+<div><label>หมายเลขบัตรประชาชน 13 หลัก</label><input id="bId" type="text" inputmode="numeric" maxlength="13" placeholder="กรอกตัวเลข 13 หลัก"></div>
 <div><label>หมายเลขโทรศัพท์</label><input id="bPhone" inputmode="tel" placeholder="กรอกหมายเลขโทรศัพท์"></div>
 <div><label>ที่อยู่</label><textarea id="bAddress" placeholder="กรอกที่อยู่โดยละเอียด"></textarea></div>
 </div><div class="actions"><button class="primary" onclick="addBorrower()">บันทึกผู้กู้</button><button class="secondary" onclick="clearBorrower()">ล้างช่องข้อมูล</button></div>
@@ -149,7 +149,7 @@ function allStats(until=today(),from=''){
 }
 function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(page).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));refresh();window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
-function addBorrower(){let name=document.getElementById('bName').value.trim(),idno=document.getElementById('bId').value.trim();if(!name){alert('กรุณากรอกชื่อและนามสกุล');return}if(idno&&!/^[0-9]{13}$/.test(idno)){alert('หมายเลขบัตรประชาชนต้องมี 13 หลัก');return}db.borrowers.push({id:id(),seq:db.borrowers.length+1,name,idno,phone:bPhone.value.trim(),address:bAddress.value.trim(),created:today()});save();clearBorrower();alert('บันทึกข้อมูลผู้กู้แล้ว')}
+function addBorrower(){let name=document.getElementById('bName').value.trim(),idno=document.getElementById('bId').value.trim();if(!name){alert('กรุณากรอกชื่อและนามสกุล');return}db.borrowers.push({id:id(),seq:db.borrowers.length+1,name,idno,phone:bPhone.value.trim(),address:bAddress.value.trim(),created:today()});save();clearBorrower();alert('บันทึกข้อมูลผู้กู้แล้ว')}
 function clearBorrower(){['bName','bId','bPhone','bAddress'].forEach(x=>document.getElementById(x).value='')}
 function renderBorrowers(){let q=(bSearch.value||'').toLowerCase(),arr=db.borrowers.filter(b=>(b.name+' '+b.phone+' '+b.idno).toLowerCase().includes(q));borrowerTable.innerHTML=arr.length?`<div class="tablewrap"><table><thead><tr><th>ลำดับ</th><th>ชื่อและนามสกุล</th><th>หมายเลขบัตรประชาชน</th><th>โทรศัพท์</th><th>ที่อยู่</th><th>การทำงาน</th></tr></thead><tbody>${arr.map(b=>`<tr><td>${b.seq}</td><td>${esc(b.name)}</td><td>${esc(b.idno||'-')}</td><td>${esc(b.phone||'-')}</td><td>${esc(b.address||'-')}</td><td><button class="secondary" onclick="showBorrowerReport('${b.id}')">ดูรายงาน</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">ยังไม่มีรายชื่อผู้กู้</p>'}
 function fillSelects(){let opts=db.borrowers.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');lBorrower.innerHTML=opts||'<option value="">กรุณาเพิ่มผู้กู้ก่อน</option>';rBorrower.innerHTML=opts||'<option value="">ไม่มีข้อมูล</option>';let lo=db.loans.map(l=>`<option value="${l.id}">${esc(borrower(l.borrowerId)?.name||'ไม่พบชื่อ')} · ${money(l.principal)} บาท · ${dateTH(l.date)}</option>`).join('');pLoan.innerHTML=lo||'<option value="">ยังไม่มีสัญญาเงินกู้</option>'}

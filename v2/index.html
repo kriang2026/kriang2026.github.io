@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1746a2">
 <link rel="manifest" href="manifest.json">
-<title>ระบบบริหารเงินกู้ รุ่น 2.3</title>
+<title>ระบบบริหารเงินกู้ รุ่น 2.4</title>
 <style>
 :root{--blue:#1746a2;--ink:#17233b;--muted:#66738a;--bg:#f3f6fc;--green:#159b69;--red:#df4d58;--yellow:#e6a500;--line:#e3e9f3}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px}
@@ -17,7 +17,11 @@ main{max-width:1100px;margin:auto;padding:14px}.page{display:none}.page.active{d
 h2{font-size:19px;margin:8px 0 14px}.sub{color:var(--muted);font-size:13px;margin-top:-7px;margin-bottom:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
 .card{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 3px 12px #22365b08}
-.metric .k{font-size:12px;color:var(--muted)}.metric .v{font-size:clamp(12px,1.8vw,20px);font-weight:800;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:clip;overflow-wrap:normal;font-variant-numeric:tabular-nums;letter-spacing:-.35px;line-height:1.25}.metric .hint{font-size:11px;color:var(--muted);margin-top:3px}
+.metric .k{font-size:12px;color:var(--muted)}
+.metric .v{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 5px;font-weight:800;margin-top:7px;white-space:normal;overflow:visible;overflow-wrap:normal;font-variant-numeric:tabular-nums;letter-spacing:0;line-height:1.25;min-width:0}
+.metric .num{font-size:clamp(10px,1.1vw,14px);letter-spacing:-.3px;white-space:nowrap}
+.metric .unit{font-size:clamp(10px,1vw,12px);white-space:nowrap;font-weight:750}
+.metric .hint{font-size:11px;color:var(--muted);margin-top:3px}
 .green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}.blue{color:var(--blue)}
 .panel{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;margin:12px 0}
 .panel h3{font-size:16px;margin:0 0 12px}
@@ -27,7 +31,7 @@ textarea{min-height:65px}button{cursor:pointer;font:inherit}
 .btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;background:var(--blue);color:white;margin:5px 4px 0 0}
 .btn.secondary{background:#eaf0fa;color:#27436f}.btn.danger{background:#c83f4c}.btn.good{background:#12845d}
 .btn.small{font-size:12px;padding:7px 10px}
-.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}.formgrid>div{min-width:0}.formgrid input,.formgrid select{min-width:0;width:100%}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}.formgrid>div{min-width:0}.formgrid input,.formgrid select,.formgrid textarea{min-width:0;width:100%;max-width:100%}.formgrid .full{grid-column:1/-1}.formgrid .sub{line-height:1.45;overflow-wrap:anywhere}input[type="date"]{min-width:0;max-width:100%}
 .tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f5f7fb;color:#516078}
 .tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf2fb;font-size:11px;color:#36517e}.tag.closed{background:#e5f6ef;color:#08784e}
 .barline{margin:10px 0}.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}.track{height:12px;background:#edf1f7;border-radius:20px;overflow:hidden}.fill{height:100%;border-radius:20px}
@@ -49,16 +53,16 @@ textarea{min-height:65px}button{cursor:pointer;font:inherit}
 .legend-item b{display:block;font-variant-numeric:tabular-nums}
 .chart-svg{width:100%;height:auto;display:block;overflow:visible}
 .chart-note{font-size:11px;color:var(--muted);margin-top:6px;text-align:center}
-@media(max-width:650px){.formgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:650px){.formgrid{grid-template-columns:minmax(0,1fr)}.formgrid .full{grid-column:1}}
 @media(max-width:520px){.chart-card{padding:12px}.donut-layout{gap:10px}.chart-legend{min-width:110px}.metric .v{font-size:clamp(11px,3.4vw,16px)}}
-.actions{white-space:nowrap}.muted{color:var(--muted)}.right{text-align:right}
+.sum-row td{color:#A00000!important;font-weight:800;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.actions{white-space:nowrap}.muted{color:var(--muted)}.right{text-align:right}
 footer{max-width:1100px;margin:auto;padding:8px 16px 30px;color:var(--muted);font-size:11px}
 @media(min-width:750px){main{padding:20px}.dashboard-lower{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
 @media print{nav,.no-print,header p{display:none!important}header{background:white;color:black;padding:0}body{background:white}.page{display:none!important}.page.active{display:block!important}.card,.panel{box-shadow:none;break-inside:avoid}}
 </style>
 </head>
 <body>
-<header><h1>ระบบบริหารเงินกู้ รุ่น 2.3</h1><p>จัดการผู้กู้ · สัญญา · การชำระ · รายงาน</p></header>
+<header><h1>ระบบบริหารเงินกู้ รุ่น 2.4</h1><p>จัดการผู้กู้ · สัญญา · การชำระ · รายงาน</p></header>
 <nav class="no-print">
 <button class="active" data-page="home">ภาพรวม</button><button data-page="borrowers">ผู้กู้</button><button data-page="loans">สัญญาเงินกู้</button><button data-page="payments">รับชำระ</button><button data-page="reports">รายงาน</button><button data-page="backup">สำรองข้อมูล</button>
 </nav>
@@ -121,7 +125,7 @@ footer{max-width:1100px;margin:auto;padding:8px 16px 30px;color:var(--muted);fon
 <div><label>ประเภทการชำระ</label><select id="pType"><option value="interest">ชำระดอกเบี้ย</option><option value="principal">ชำระเงินต้น</option></select></div>
 <div><label>จำนวนเงิน (บาท) *</label><input id="pAmount" type="number" min="0" step="0.01"><div id="pAmountHint" class="sub">ยอดแนะนำจะแสดงเมื่อเลือกสัญญาที่มีรอบดอกเบี้ยกำหนดไว้</div></div>
 <div><label>ดอกเบี้ยที่ชำระครั้งต่อไป</label><input id="pThrough" type="date"></div>
-<div><label>หมายเหตุ</label><input id="pNote"></div>
+<div class="full"><label>หมายเหตุ</label><input id="pNote"></div>
 </div>
 <p class="sub">วันที่รับเงินจริงคือวันที่ได้รับเงิน ส่วนวันที่ดอกเบี้ยที่ชำระครั้งต่อไปใช้บันทึกกำหนดวันที่ผู้กู้ควรชำระดอกเบี้ยครั้งถัดไป (ถ้ามี)</p>
 <button class="btn" onclick="savePayment()">บันทึกรับชำระ</button><button class="btn secondary" onclick="resetPayment()">ล้างแบบฟอร์ม</button>
@@ -147,7 +151,7 @@ footer{max-width:1100px;margin:auto;padding:8px 16px 30px;color:var(--muted);fon
 <div class="notice">ข้อมูลเก็บอยู่ในเบราว์เซอร์ของอุปกรณ์นี้เป็นหลัก ไม่ได้ซิงก์ข้ามเครื่องโดยอัตโนมัติ และยังไม่มีระบบเข้าสู่ระบบหรือเข้ารหัสข้อมูล กรุณาทดลองด้วยข้อมูลสมมติก่อนเท่านั้น</div>
 </section>
 </main>
-<footer>รุ่นทดลอง 2.3 · โปรดสำรองข้อมูลเป็นประจำ และตรวจสอบยอดคำนวณก่อนนำไปใช้งานจริง</footer>
+<footer>รุ่นทดลอง 2.4 · โปรดสำรองข้อมูลเป็นประจำ และตรวจสอบยอดคำนวณก่อนนำไปใช้งานจริง</footer>
 
 <script>
 'use strict';
@@ -201,7 +205,7 @@ function nextInterestInfo(l){
 }
 function paymentNextInterestAmount(p){const l=loan(p.loanId);return p.type==='interest'&&p.through&&l?interestBetween(l,p.date,p.through):null}
 function contractEnd(l){if(!l.term||Number(l.term)<=0)return null;let d=new Date((l.start||today())+'T00:00:00');let n=Number(l.term);if(l.termUnit==='days')d.setDate(d.getDate()+n);else if(l.termUnit==='months')d.setMonth(d.getMonth()+n);else d.setFullYear(d.getFullYear()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
-function projectedInterest(l){let end=contractEnd(l);if(!end)return null;return interestStats(l,end).accrued}
+function projectedInterest(l){let end=contractEnd(l);if(!end)return null;let asOf=today();if(asOf>end)end=asOf;return interestStats(l,end).accrued}
 function termLabel(l){return l.term?`${l.term} ${l.termUnit==='days'?'วัน':l.termUnit==='months'?'เดือน':'ปี'}`:'ไม่กำหนด'}
 function resetBorrower(){['bEdit','bName','bPhone','bIdno','bAddress'].forEach(x=>$(x).value='');$('bFormTitle').textContent='เพิ่มข้อมูลผู้กู้'}
 function saveBorrower(){let name=$('bName').value.trim();if(!name){alert('กรุณากรอกชื่อผู้กู้');return}let id=$('bEdit').value, data={id:id||uid(),name,phone:$('bPhone').value.trim(),idno:$('bIdno').value.trim(),address:$('bAddress').value.trim()};if(id){let i=db.borrowers.findIndex(x=>x.id===id);db.borrowers[i]=data}else db.borrowers.push(data);resetBorrower();save()}
@@ -247,15 +251,16 @@ function moneyChartHTML(values){
 }
 function shortMoney(n){n=Number(n)||0;if(n>=1000000000)return (n/1000000000).toFixed(1)+'B';if(n>=1000000)return (n/1000000).toFixed(1)+'M';if(n>=10000)return (n/1000).toFixed(0)+'K';return money(n)}
 function renderHome(){
-  let active=activeLoans(),total=active.reduce((s,l)=>s+Number(l.principal),0),balance=active.reduce((s,l)=>s+interestStats(l).balance,0),received=db.payments.filter(p=>p.type==='interest'&&p.date<=today()).reduce((s,p)=>s+Number(p.amount),0),out=active.reduce((s,l)=>s+interestStats(l).outstanding,0),forecast=active.reduce((s,l)=>s+(projectedInterest(l)??interestStats(l).accrued),0);
-  let cards=[['จำนวนผู้กู้',db.borrowers.length+' ราย','blue'],['ยอดเงินต้นตามสัญญา',money(total)+' บาท','red'],['เงินต้นคงเหลือ',money(balance)+' บาท','red'],['ดอกเบี้ยรับแล้ว',money(received)+' บาท','green'],['ดอกเบี้ยคงค้าง(ปัจจุบัน)',money(out)+' บาท','yellow'],['ดอกเบี้ยคาดการณ์ตามสัญญา',money(forecast)+' บาท','green']];
-  $('metrics').innerHTML=cards.map(c=>`<div class="card metric"><div class="k">${c[0]}</div><div class="v ${c[2]}">${c[1]}</div><div class="hint">ข้อมูลสัญญาที่ยังดำเนินอยู่</div></div>`).join('');
+  let active=activeLoans(),total=active.reduce((s,l)=>s+Number(l.principal),0),balance=active.reduce((s,l)=>s+interestStats(l).balance,0),received=active.reduce((s,l)=>s+interestStats(l).paid,0),out=active.reduce((s,l)=>s+interestStats(l).outstanding,0),forecast=active.reduce((s,l)=>s+(projectedInterest(l)??interestStats(l).accrued),0);
+  let cards=[['จำนวนผู้กู้',db.borrowers.length,'ราย','blue'],['ยอดเงินต้นตามสัญญา',money(total),'บาท','red'],['เงินต้นคงเหลือ',money(balance),'บาท','red'],['ดอกเบี้ยรับแล้ว',money(received),'บาท','green'],['ดอกเบี้ยคงค้าง(ปัจจุบัน)',money(out),'บาท','yellow'],['ดอกเบี้ยคาดการณ์ตามสัญญา',money(forecast),'บาท','green']];
+  $('metrics').innerHTML=cards.map(c=>`<div class="card metric"><div class="k">${c[0]}</div><div class="v ${c[3]}"><span class="num">${c[1]}</span><span class="unit">${c[2]}</span></div><div class="hint">ข้อมูลสัญญาที่ยังดำเนินอยู่</div></div>`).join('');
   $('principalDonut').innerHTML=donutHTML([{label:'เงินต้นคงเหลือ',value:balance,color:'#e05260'},{label:'ดอกเบี้ยค้างรับ',value:out,color:'#e6a500'}],balance+out,'เงินต้นคงเหลือและดอกเบี้ยค้างรับ');
   $('moneyChart').innerHTML=moneyChartHTML([{label:'เงินต้นตามสัญญา',short:'เงินต้น',value:total,color:'#df4d58'},{label:'เงินต้นคงเหลือ',short:'คงเหลือ',value:balance,color:'#ef7c83'},{label:'ดอกเบี้ยรับแล้ว',short:'รับแล้ว',value:received,color:'#159b69'},{label:'ดอกเบี้ยคงค้าง(ปัจจุบัน)',short:'ค้าง',value:out,color:'#e6a500'},{label:'ดอกเบี้ยคาดการณ์',short:'คาดการณ์',value:forecast,color:'#42ad86'}]);
   const closed=db.loans.filter(l=>l.closed).length;
   $('statusDonut').innerHTML=donutHTML([{label:'สัญญาที่ยังดำเนินอยู่',value:active.length,color:'#159b69',unit:' สัญญา'},{label:'สัญญาที่ปิดแล้ว',value:closed,color:'#7c8da6',unit:' สัญญ'}],active.length+closed,'สถานะสัญญาเงินกู้','สัญญา',true);
-  const dueRows=active.map(l=>({l,s:interestStats(l),next:nextInterestInfo(l)})).sort((a,b)=>a.l.start.localeCompare(b.l.start));
-  $('dueList').innerHTML=dueRows.length?`<div class="tablewrap"><table><thead><tr><th>ลำดับที่</th><th>ชื่อนามสกุลผู้กู้</th><th>เงินต้น</th><th>ดอกเบี้ยรับแล้ว</th><th>ดอกเบี้ยคงค้าง(ปัจจุบัน)</th><th>ดอกเบี้ยคาดการณ์</th><th>วันที่ทำสัญญากู้เงิน</th></tr></thead><tbody>${dueRows.map(({l,s,next},i)=>`<tr><td>${i+1}</td><td><b>${esc(borrower(l.borrowerId)?.name||'ไม่พบชื่อ')}</b></td><td>${money(l.principal)}</td><td class="green">${money(s.paid)}</td><td class="yellow">${money(s.outstanding)}</td><td>${projectedInterest(l)===null?'ไม่กำหนด':money(projectedInterest(l))}</td><td>${formatDate(l.start)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ไม่มีสัญญาที่กำลังดำเนินอยู่</div>';
+  const dueRows=active.map(l=>({l,s:interestStats(l),next:nextInterestInfo(l),forecast:projectedInterest(l)??interestStats(l).accrued})).sort((a,b)=>a.l.start.localeCompare(b.l.start));
+  const dueTotals=dueRows.reduce((a,{l,s,forecast})=>{a.principal+=Number(l.principal)||0;a.paid+=s.paid;a.outstanding+=s.outstanding;a.forecast+=forecast;return a},{principal:0,paid:0,outstanding:0,forecast:0});
+  $('dueList').innerHTML=dueRows.length?`<div class="tablewrap"><table><thead><tr><th>ลำดับที่</th><th>ชื่อนามสกุลผู้กู้</th><th>เงินต้น</th><th>ดอกเบี้ยรับแล้ว</th><th>ดอกเบี้ยคงค้าง(ปัจจุบัน)</th><th>ดอกเบี้ยคาดการณ์</th><th>วันที่ทำสัญญากู้เงิน</th></tr></thead><tbody>${dueRows.map(({l,s,forecast},i)=>`<tr><td>${i+1}</td><td><b>${esc(borrower(l.borrowerId)?.name||'ไม่พบชื่อ')}</b></td><td>${money(l.principal)}</td><td class="green">${money(s.paid)}</td><td class="yellow">${money(s.outstanding)}</td><td>${money(forecast)}</td><td>${formatDate(l.start)}</td></tr>`).join('')}<tr class="sum-row"><td colspan="2">รวม</td><td>${money(dueTotals.principal)}</td><td>${money(dueTotals.paid)}</td><td>${money(dueTotals.outstanding)}</td><td>${money(dueTotals.forecast)}</td><td>—</td></tr></tbody></table></div>`:'<div class="empty">ไม่มีสัญญาที่กำลังดำเนินอยู่</div>';
 }
 function renderReports(){
  let mode=$('rMode').value,one=mode==='one' ? $('rBorrower').value : null;
@@ -270,7 +275,7 @@ function renderReports(){
  $('reportContent').innerHTML=`<div class="panel"><h3>สรุปรายงาน ${one?'รายผู้กู้':'ทั้งหมด'}</h3><p>จำนวนผู้กู้ ${new Set(list.map(l=>l.borrowerId)).size} ราย · จำนวนสัญญา ${list.length} สัญญา</p><div class="tablewrap"><table><thead><tr><th>ผู้กู้</th><th>วันที่เริ่ม</th><th>เงินต้นแรกเริ่ม</th><th>เงินต้นคงเหลือ</th><th>ดอกเบี้ยรับแล้ว</th><th>ดอกเบี้ยคงค้าง(ปัจจุบัน)</th><th>ดอกเบี้ยคาดการณ์</th><th>สถานะ</th></tr></thead><tbody>${rows||'<tr><td colspan="8">ไม่มีข้อมูล</td></tr>'}</tbody></table></div><h3>ยอดรวม</h3><p>เงินต้นตามสัญญา ${money(total.principal)} บาท · เงินต้นคงเหลือ ${money(total.balance)} บาท</p><p>ดอกเบี้ยรับแล้ว ${money(total.paid)} บาท · ดอกเบี้ยคงค้าง(ปัจจุบัน) ${money(total.out)} บาท · ดอกเบี้ยคาดการณ์ ${money(total.proj)} บาท</p></div>${dueHtml}`;
 }
 function renderAll(){fillSelects();renderBorrowers();renderLoans();renderPayments();renderHome();renderReports()}
-function exportData(){let blob=new Blob([JSON.stringify({...db,exportedAt:new Date().toISOString(),version:'2.3'},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='สำรองข้อมูลเงินกู้_'+today()+'.json';a.click();URL.revokeObjectURL(url)}
+function exportData(){let blob=new Blob([JSON.stringify({...db,exportedAt:new Date().toISOString(),version:'2.4'},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='สำรองข้อมูลเงินกู้_'+today()+'.json';a.click();URL.revokeObjectURL(url)}
 function importData(){let f=$('importFile').files[0];if(!f){alert('กรุณาเลือกไฟล์สำรองก่อน');return}let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.borrowers)||!Array.isArray(d.loans)||!Array.isArray(d.payments))throw Error('รูปแบบไฟล์ไม่ถูกต้อง');if(confirm('การนำเข้าจะแทนที่ข้อมูลปัจจุบันทั้งหมด ต้องการดำเนินการหรือไม่?')){db={borrowers:d.borrowers,loans:d.loans,payments:d.payments};save();alert('นำเข้าข้อมูลสำเร็จ')}}catch(e){alert('อ่านไฟล์ไม่ได้: '+e.message)}};r.readAsText(f)}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active');renderAll()}));
 $('pDate').value=today();$('lStart').value=today();$('pAmount').addEventListener('input',()=>{paymentAmountTouched=true});$('pLoan').addEventListener('change',suggestPaymentAmount);$('pType').addEventListener('change',suggestPaymentAmount);renderAll();suggestPaymentAmount();

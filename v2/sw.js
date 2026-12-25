@@ -1,4 +1,4 @@
-const CACHE='loan-manager-th-v2-cache-v2.5.3';
+const CACHE='loan-manager-th-v2-cache-v2.5.4';
 const FILES=['./','./index.html','./manifest.json'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));
